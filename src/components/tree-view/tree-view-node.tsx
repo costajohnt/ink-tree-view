@@ -99,13 +99,15 @@ function TreeViewNodeInner<T>({
 		? buildNodeAriaLabel(node.label, nodeState, siblingPosition, siblingCount)
 		: undefined;
 
+	const ariaState = buildNodeAriaState(nodeState, selectionMode);
+
 	return (
 		<Box
 			{...styles.node({isFocused})}
 			aria-role="listitem"
-			aria-state={buildNodeAriaState(nodeState, selectionMode)}
+			{...(ariaState && {'aria-state': ariaState})}
 		>
-			{ariaLabel !== undefined && ariaLabel !== '' ? <Text aria-label={ariaLabel} /> : null}
+			{ariaLabel === undefined || ariaLabel === '' ? null : <Text aria-label={ariaLabel} />}
 			{/* Focus indicator */}
 			{isFocused ? <Text {...styles.focusIndicator()} aria-hidden>{figures.pointer}</Text> : null}
 

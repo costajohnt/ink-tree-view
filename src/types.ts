@@ -34,6 +34,7 @@ export type TreeNode<T = Record<string, unknown>> = {
 /**
  For async/lazy loading: a function that resolves children on demand.
  */
+// eslint-disable-next-line unicorn/name-replacements -- public export; renaming breaks consumers.
 export type AsyncChildrenFn<T = Record<string, unknown>> = (
 	node: TreeNode<T>,
 ) => Promise<Array<TreeNode<T>>>;

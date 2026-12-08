@@ -339,10 +339,10 @@ describe('TreeNodeMap', () => {
 		it('handles 10+ levels correctly', () => {
 			// Build a chain: depth-0 > depth-1 > ... > depth-10
 			let current: TreeNode = {id: 'depth-10', label: 'Level 10'};
-			for (let i = 9; i >= 0; i--) {
+			for (let index = 9; index >= 0; index--) {
 				current = {
-					id: `depth-${i}`,
-					label: `Level ${i}`,
+					id: `depth-${index}`,
+					label: `Level ${index}`,
 					children: [current],
 				};
 			}

@@ -77,14 +77,15 @@ export function TreeView<T = Record<string, unknown>>({
 					const nodeAriaLabel = isScreenReaderEnabled
 						? buildNodeAriaLabel(node.label, nodeState, siblingPosition, siblingCount)
 						: undefined;
+					const nodeAriaState = buildNodeAriaState(nodeState, selectionMode);
 
 					return (
 						<Box
 							key={node.id}
 							aria-role="listitem"
-							aria-state={buildNodeAriaState(nodeState, selectionMode)}
+							{...(nodeAriaState && {'aria-state': nodeAriaState})}
 						>
-							{nodeAriaLabel !== undefined && nodeAriaLabel !== '' ? <Text aria-label={nodeAriaLabel} /> : null}
+							{nodeAriaLabel === undefined || nodeAriaLabel === '' ? null : <Text aria-label={nodeAriaLabel} />}
 							{renderNode({node, state: nodeState})}
 						</Box>
 					);

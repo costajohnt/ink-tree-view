@@ -1,14 +1,14 @@
 import {useInput} from 'ink';
 import {useLayoutEffect, useRef} from 'react';
-import {type SelectionMode, type AsyncChildrenFn} from '../../types.js';
+import {type SelectionMode, type AsyncChildrenFn as AsyncChildrenFunction} from '../../types.js';
 import {type TreeViewState} from './use-tree-view-state.js';
 
 export type UseTreeViewProps<T = Record<string, unknown>> = {
 	isDisabled?: boolean;
 	selectionMode: SelectionMode;
 	state: TreeViewState<T>;
-	loadChildren?: AsyncChildrenFn<T>;
-	onLoadError?: (nodeId: string, error: Error) => void;
+	loadChildren?: AsyncChildrenFunction<T> | undefined;
+	onLoadError?: ((nodeId: string, error: Error) => void) | undefined;
 };
 
 export function useTreeView<T>({
