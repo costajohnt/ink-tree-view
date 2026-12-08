@@ -114,8 +114,8 @@ export type Action<T> =
 
 function buildVisibleIdIndex(visibleIds: string[]): Map<string, number> {
 	const map = new Map<string, number>();
-	for (const [i, visibleId] of visibleIds.entries()) {
-		map.set(visibleId!, i);
+	for (const [index, visibleId] of visibleIds.entries()) {
+		map.set(visibleId!, index);
 	}
 
 	return map;
@@ -161,11 +161,11 @@ function adjustViewportForNewVisible<T>(
 	}
 
 	// Keep the focused node in the viewport
-	const focusedIdx = state.focusedId !== undefined && state.focusedId !== ''
-		? newVisible.indexOf(state.focusedId)
-		: -1;
+	const focusedIndex = state.focusedId === undefined || state.focusedId === ''
+		? -1
+		: newVisible.indexOf(state.focusedId);
 
-	if (focusedIdx < 0) {
+	if (focusedIndex < 0) {
 		return {
 			viewportFromIndex: 0,
 			viewportToIndex: Math.min(state.visibleNodeCount, newVisible.length),
@@ -183,13 +183,13 @@ function adjustViewportForNewVisible<T>(
 	to = Math.min(newVisible.length, from + state.visibleNodeCount);
 
 	// Ensure focused node is visible
-	if (focusedIdx >= to) {
-		to = focusedIdx + 1;
+	if (focusedIndex >= to) {
+		to = focusedIndex + 1;
 		from = to - state.visibleNodeCount;
 	}
 
-	if (focusedIdx < from) {
-		from = focusedIdx;
+	if (focusedIndex < from) {
+		from = focusedIndex;
 		to = from + state.visibleNodeCount;
 	}
 
@@ -208,16 +208,16 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				return state;
 			}
 
-			const idx = state.visibleIdIndex.get(state.focusedId) ?? -1;
-			if (idx < 0 || idx >= state.visibleIds.length - 1) {
+			const index = state.visibleIdIndex.get(state.focusedId) ?? -1;
+			if (index < 0 || index >= state.visibleIds.length - 1) {
 				return state;
 			}
 
-			const nextId = state.visibleIds[idx + 1]!;
+			const nextId = state.visibleIds[index + 1]!;
 			return {
 				...state,
 				focusedId: nextId,
-				...adjustViewport(state, idx + 1),
+				...adjustViewport(state, index + 1),
 			};
 		}
 
@@ -226,16 +226,16 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				return state;
 			}
 
-			const idx = state.visibleIdIndex.get(state.focusedId) ?? -1;
-			if (idx <= 0) {
+			const index = state.visibleIdIndex.get(state.focusedId) ?? -1;
+			if (index <= 0) {
 				return state;
 			}
 
-			const previousId = state.visibleIds[idx - 1]!;
+			const previousId = state.visibleIds[index - 1]!;
 			return {
 				...state,
 				focusedId: previousId,
-				...adjustViewport(state, idx - 1),
+				...adjustViewport(state, index - 1),
 			};
 		}
 
@@ -260,11 +260,11 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				return state;
 			}
 
-			const lastIdx = state.visibleIds.length - 1;
+			const lastIndex = state.visibleIds.length - 1;
 			return {
 				...state,
-				focusedId: state.visibleIds[lastIdx],
-				...adjustViewport(state, lastIdx),
+				focusedId: state.visibleIds[lastIndex],
+				...adjustViewport(state, lastIndex),
 			};
 		}
 
@@ -273,8 +273,8 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				return state;
 			}
 
-			const idx = state.visibleIdIndex.get(state.focusedId) ?? -1;
-			if (idx < 0) {
+			const index = state.visibleIdIndex.get(state.focusedId) ?? -1;
+			if (index < 0) {
 				return state;
 			}
 
@@ -282,18 +282,18 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				1,
 				state.viewportToIndex - state.viewportFromIndex,
 			);
-			const targetIdx = Math.min(
+			const targetIndex = Math.min(
 				state.visibleIds.length - 1,
-				idx + pageSize,
+				index + pageSize,
 			);
-			if (targetIdx === idx) {
+			if (targetIndex === index) {
 				return state;
 			}
 
 			return {
 				...state,
-				focusedId: state.visibleIds[targetIdx],
-				...adjustViewport(state, targetIdx),
+				focusedId: state.visibleIds[targetIndex],
+				...adjustViewport(state, targetIndex),
 			};
 		}
 
@@ -302,8 +302,8 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				return state;
 			}
 
-			const idx = state.visibleIdIndex.get(state.focusedId) ?? -1;
-			if (idx < 0) {
+			const index = state.visibleIdIndex.get(state.focusedId) ?? -1;
+			if (index < 0) {
 				return state;
 			}
 
@@ -311,32 +311,28 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				1,
 				state.viewportToIndex - state.viewportFromIndex,
 			);
-			const targetIdx = Math.max(0, idx - pageSize);
-			if (targetIdx === idx) {
+			const targetIndex = Math.max(0, index - pageSize);
+			if (targetIndex === index) {
 				return state;
 			}
 
 			return {
 				...state,
-				focusedId: state.visibleIds[targetIdx],
-				...adjustViewport(state, targetIdx),
+				focusedId: state.visibleIds[targetIndex],
+				...adjustViewport(state, targetIndex),
 			};
 		}
 
 		case 'set-focused': {
-			const idx = state.visibleIdIndex.get(action.focusedId) ?? -1;
-			if (idx < 0) {
-				return state;
-			}
-
-			if (action.focusedId === state.focusedId) {
+			const index = state.visibleIdIndex.get(action.focusedId) ?? -1;
+			if ((index < 0) || (action.focusedId === state.focusedId)) {
 				return state;
 			}
 
 			return {
 				...state,
 				focusedId: action.focusedId,
-				...adjustViewport(state, idx),
+				...adjustViewport(state, index),
 			};
 		}
 
@@ -384,17 +380,13 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 		}
 
 		case 'expand': {
-			return state.focusedId !== undefined && state.focusedId !== '' ? reducer(state, {type: 'expand-node', nodeId: state.focusedId}) : state;
+			return state.focusedId === undefined || state.focusedId === '' ? state : reducer(state, {type: 'expand-node', nodeId: state.focusedId});
 		}
 
 		case 'expand-node': {
 			const {nodeId} = action;
 			const flat = state.nodeMap.get(nodeId);
-			if (!flat?.hasChildren) {
-				return state;
-			}
-
-			if (state.expandedIds.has(nodeId)) {
+			if (!flat?.hasChildren || state.expandedIds.has(nodeId)) {
 				return state;
 			}
 
@@ -415,7 +407,7 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 		}
 
 		case 'collapse': {
-			return state.focusedId !== undefined && state.focusedId !== '' ? reducer(state, {type: 'collapse-node', nodeId: state.focusedId}) : state;
+			return state.focusedId === undefined || state.focusedId === '' ? state : reducer(state, {type: 'collapse-node', nodeId: state.focusedId});
 		}
 
 		case 'collapse-node': {
@@ -502,11 +494,7 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 		}
 
 		case 'select': {
-			if (state.focusedId === undefined || state.focusedId === '') {
-				return state;
-			}
-
-			if (state.selectionMode === 'none') {
+			if (state.focusedId === undefined || state.focusedId === '' || (state.selectionMode === 'none')) {
 				return state;
 			}
 
@@ -544,15 +532,15 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 				return state;
 			}
 
-			const parentIdx = state.visibleIdIndex.get(flat.parentId) ?? -1;
-			if (parentIdx < 0) {
+			const parentIndex = state.visibleIdIndex.get(flat.parentId) ?? -1;
+			if (parentIndex < 0) {
 				return state;
 			}
 
 			return {
 				...state,
 				focusedId: flat.parentId,
-				...adjustViewport(state, parentIdx),
+				...adjustViewport(state, parentIndex),
 			};
 		}
 
@@ -562,24 +550,20 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 			}
 
 			const flat = state.nodeMap.get(state.focusedId);
-			if (!flat || flat.childrenIds.length === 0) {
-				return state;
-			}
-
-			if (!state.expandedIds.has(state.focusedId)) {
+			if (!flat || flat.childrenIds.length === 0 || !state.expandedIds.has(state.focusedId)) {
 				return state;
 			}
 
 			const firstChildId = flat.childrenIds[0]!;
-			const childIdx = state.visibleIdIndex.get(firstChildId) ?? -1;
-			if (childIdx < 0) {
+			const childIndex = state.visibleIdIndex.get(firstChildId) ?? -1;
+			if (childIndex < 0) {
 				return state;
 			}
 
 			return {
 				...state,
 				focusedId: firstChildId,
-				...adjustViewport(state, childIdx),
+				...adjustViewport(state, childIndex),
 			};
 		}
 
@@ -650,13 +634,13 @@ export function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 export type CreateDefaultStateProps<T> = {
 	data: Array<TreeNode<T>>;
 	selectionMode: SelectionMode;
-	defaultExpanded?: ReadonlySet<string> | 'all';
-	defaultSelected?: ReadonlySet<string>;
+	defaultExpanded?: ReadonlySet<string> | 'all' | undefined;
+	defaultSelected?: ReadonlySet<string> | undefined;
 	visibleNodeCount: number;
 	/**
 	Initial focused node (controlled `focusedId`); falls back to first node.
 	*/
-	focusedId?: string;
+	focusedId?: string | undefined;
 };
 
 export function createDefaultState<T>({
@@ -718,24 +702,24 @@ export function createDefaultState<T>({
 export type UseTreeViewStateProps<T = Record<string, unknown>> = {
 	data: Array<TreeNode<T>>;
 	selectionMode?: SelectionMode;
-	defaultExpanded?: ReadonlySet<string> | 'all';
-	defaultSelected?: ReadonlySet<string>;
+	defaultExpanded?: ReadonlySet<string> | 'all' | undefined;
+	defaultSelected?: ReadonlySet<string> | undefined;
 	/**
 	Controlled expanded set. When provided, the tree is controlled.
 	*/
-	expanded?: ReadonlySet<string>;
+	expanded?: ReadonlySet<string> | undefined;
 	/**
 	Controlled selected set. When provided, selection is controlled.
 	*/
-	selected?: ReadonlySet<string>;
+	selected?: ReadonlySet<string> | undefined;
 	/**
 	Controlled focused node ID. When provided, focus is controlled.
 	*/
-	focusedId?: string;
-	visibleNodeCount?: number;
-	onFocusChange?: (nodeId: string) => void;
-	onExpandChange?: (expandedIds: ReadonlySet<string>) => void;
-	onSelectChange?: (selectedIds: ReadonlySet<string>) => void;
+	focusedId?: string | undefined;
+	visibleNodeCount?: number | undefined;
+	onFocusChange?: ((nodeId: string) => void) | undefined;
+	onExpandChange?: ((expandedIds: ReadonlySet<string>) => void) | undefined;
+	onSelectChange?: ((selectedIds: ReadonlySet<string>) => void) | undefined;
 };
 
 export type TreeViewState<T = Record<string, unknown>> = {

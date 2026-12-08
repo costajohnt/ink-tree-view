@@ -85,13 +85,13 @@ export class TreeNodeMap<T = Record<string, unknown>> {
 		const stack: StackEntry[] = [];
 
 		// Push root nodes in reverse order so first root is processed first
-		for (let i = data.length - 1; i >= 0; i--) {
+		for (let index = data.length - 1; index >= 0; index--) {
 			stack.push({
-				node: data[i]!,
+				node: data[index]!,
 				depth: 0,
 				parentId: undefined,
 				siblings: data,
-				siblingIndex: i,
+				siblingIndex: index,
 			});
 		}
 
@@ -103,8 +103,7 @@ export class TreeNodeMap<T = Record<string, unknown>> {
 		let flatIndex = 0;
 
 		while (stack.length > 0) {
-			const entry = stack.pop()!;
-			const {node, depth, parentId, siblings, siblingIndex} = entry;
+			const {node, depth, parentId, siblings, siblingIndex} = stack.pop()!;
 
 			// Check for duplicate IDs
 			if (this.map.has(node.id)) {
@@ -143,13 +142,13 @@ export class TreeNodeMap<T = Record<string, unknown>> {
 
 			// Push children in reverse order for correct DFS ordering
 			if (hasChildren) {
-				for (let i = children.length - 1; i >= 0; i--) {
+				for (let index = children.length - 1; index >= 0; index--) {
 					stack.push({
-						node: children[i]!,
+						node: children[index]!,
 						depth: depth + 1,
 						parentId: node.id,
 						siblings: children,
-						siblingIndex: i,
+						siblingIndex: index,
 					});
 				}
 			}
@@ -210,8 +209,8 @@ export class TreeNodeMap<T = Record<string, unknown>> {
 		const stack: string[] = [];
 
 		// Push root IDs in reverse so first root is processed first
-		for (let i = this.rootIds.length - 1; i >= 0; i--) {
-			stack.push(this.rootIds[i]!);
+		for (let index = this.rootIds.length - 1; index >= 0; index--) {
+			stack.push(this.rootIds[index]!);
 		}
 
 		while (stack.length > 0) {
@@ -221,8 +220,8 @@ export class TreeNodeMap<T = Record<string, unknown>> {
 			const flatNode = this.map.get(id);
 			if (flatNode && expandedIds.has(id) && flatNode.childrenIds.length > 0) {
 				// Push children in reverse so first child is processed first
-				for (let i = flatNode.childrenIds.length - 1; i >= 0; i--) {
-					stack.push(flatNode.childrenIds[i]!);
+				for (let index = flatNode.childrenIds.length - 1; index >= 0; index--) {
+					stack.push(flatNode.childrenIds[index]!);
 				}
 			}
 		}

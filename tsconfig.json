@@ -1,3 +1,7 @@
 {
-	"extends": "@costajohnt/ink-config/tsconfig.json"
+	"extends": "@costajohnt/ink-config/tsconfig.json",
+	"compilerOptions": {
+		// TypeScript 6 no longer loads @types/* automatically.
+		"types": ["node"]
+	}
 }

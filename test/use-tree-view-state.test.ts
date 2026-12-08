@@ -430,9 +430,9 @@ describe('reducer + createDefaultState', () => {
 				{
 					id: 'big',
 					label: 'Big',
-					children: Array.from({length: 20}, (_, i) => ({
-						id: `big-${i}`,
-						label: `Child ${i}`,
+					children: Array.from({length: 20}, (_, index) => ({
+						id: `big-${index}`,
+						label: `Child ${index}`,
 					})),
 				},
 				{id: 'r2', label: 'R2'},

@@ -1,6 +1,6 @@
 import {type BoxProps, type TextProps} from 'ink';
 
-type StyleFnProps = {
+type StyleFunctionProps = {
 	isFocused?: boolean;
 	isExpanded?: boolean;
 	isSelected?: boolean;
@@ -14,20 +14,20 @@ const theme = {
 		container: (): BoxProps => ({
 			flexDirection: 'column' as const,
 		}),
-		node: ({isFocused}: StyleFnProps): BoxProps => ({
+		node: ({isFocused}: StyleFunctionProps): BoxProps => ({
 			gap: 1,
 			paddingLeft: isFocused ? 0 : 2,
 		}),
-		indent: ({depth}: StyleFnProps): BoxProps => ({
-			width: (depth ?? 0) * 2,
+		indent: ({depth = 0}: StyleFunctionProps): BoxProps => ({
+			width: depth * 2,
 		}),
 		focusIndicator: (): TextProps => ({
 			color: 'blue',
 		}),
-		expandIndicator: (_props: StyleFnProps): TextProps => ({
+		expandIndicator: (_props: StyleFunctionProps): TextProps => ({
 			color: 'gray',
 		}),
-		label({isFocused, isSelected}: StyleFnProps): TextProps {
+		label({isFocused, isSelected}: StyleFunctionProps): TextProps {
 			let color: string | undefined;
 			if (isSelected) {
 				color = 'green';
@@ -37,7 +37,7 @@ const theme = {
 				color = 'blue';
 			}
 
-			return {color};
+			return {...(color !== undefined && {color})};
 		},
 		selectedIndicator: (): TextProps => ({
 			color: 'green',

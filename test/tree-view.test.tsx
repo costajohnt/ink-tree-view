@@ -500,18 +500,18 @@ describe('TreeView', () => {
 	describe('large tree', () => {
 		it('renders 100 nodes without error with virtualization', () => {
 			const largeData: TreeNode[] = [];
-			for (let i = 0; i < 20; i++) {
+			for (let index = 0; index < 20; index++) {
 				const children: TreeNode[] = [];
-				for (let j = 0; j < 5; j++) {
+				for (let index_ = 0; index_ < 5; index_++) {
 					children.push({
-						id: `node-${i}-${j}`,
-						label: `Child ${i}-${j}`,
+						id: `node-${index}-${index_}`,
+						label: `Child ${index}-${index_}`,
 					});
 				}
 
 				largeData.push({
-					id: `root-${i}`,
-					label: `Root ${i}`,
+					id: `root-${index}`,
+					label: `Root ${index}`,
 					children,
 				});
 			}
@@ -644,7 +644,7 @@ describe('TreeView', () => {
 		});
 
 		it('shows loading state during async operation', async () => {
-			const {promise, resolve: resolveFn} = Promise.withResolvers<TreeNode[]>();
+			const {promise, resolve: resolveFunction} = Promise.withResolvers<TreeNode[]>();
 			const loadChildren = vi.fn().mockReturnValue(promise);
 
 			const {lastFrame, stdin} = render(
@@ -660,7 +660,7 @@ describe('TreeView', () => {
 			});
 
 			// Resolve to clean up
-			resolveFn([{id: 'child-a', label: 'Child A'}]);
+			resolveFunction([{id: 'child-a', label: 'Child A'}]);
 			await waitFor(() => {
 				expect(lastFrame()).toContain('Child A');
 			});
